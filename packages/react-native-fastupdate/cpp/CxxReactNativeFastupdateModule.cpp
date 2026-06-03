@@ -176,12 +176,12 @@ jsi::Value CxxReactNativeFastupdateModule::downloadUpdate(jsi::Runtime &rt,
     }
 
     auto arg0 = react::bridging::fromJs<craby::reactnativefastupdate::bridging::UpdateInfo>(rt, args[0], callInvoker);
-    react::AsyncPromise<std::monostate> promise(rt, callInvoker);
+    react::AsyncPromise<rust::String> promise(rt, callInvoker);
 
     thisModule.threadPool_->enqueue([it_, promise, arg0]() mutable {
       try {
-        craby::reactnativefastupdate::bridging::downloadUpdate(*it_, arg0);
-        promise.resolve(std::monostate{});
+        auto ret = craby::reactnativefastupdate::bridging::downloadUpdate(*it_, arg0);
+        promise.resolve(ret);
       } catch (const jsi::JSError &err) {
         promise.reject(err.getMessage());
       } catch (const std::exception &err) {

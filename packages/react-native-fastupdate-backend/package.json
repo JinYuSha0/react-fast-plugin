@@ -4,8 +4,8 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "wrangler dev src/index.js",
-    "start": "wrangler dev src/index.js",
+    "dev": "wrangler dev src/index.js --ip 0.0.0.0",
+    "start": "wrangler dev src/index.js --ip 0.0.0.0",
     "deploy": "wrangler deploy"
   },
   "dependencies": {

@@ -555,7 +555,7 @@ extern "C" {
 
 ::rust::repr::PtrLen craby$reactnativefastupdate$bridging$cxxbridge1$190$react_native_fastupdate_check_update(::craby::reactnativefastupdate::bridging::ReactNativeFastupdate &it_, ::craby::reactnativefastupdate::bridging::UpdateInfo *return$) noexcept;
 
-::rust::repr::PtrLen craby$reactnativefastupdate$bridging$cxxbridge1$190$react_native_fastupdate_download_update(::craby::reactnativefastupdate::bridging::ReactNativeFastupdate &it_, ::craby::reactnativefastupdate::bridging::UpdateInfo *info) noexcept;
+::rust::repr::PtrLen craby$reactnativefastupdate$bridging$cxxbridge1$190$react_native_fastupdate_download_update(::craby::reactnativefastupdate::bridging::ReactNativeFastupdate &it_, ::craby::reactnativefastupdate::bridging::UpdateInfo *info, ::rust::String *return$) noexcept;
 
 ::rust::repr::PtrLen craby$reactnativefastupdate$bridging$cxxbridge1$190$react_native_fastupdate_setup(::craby::reactnativefastupdate::bridging::ReactNativeFastupdate &it_, ::craby::reactnativefastupdate::bridging::UpdateSetting *setting) noexcept;
 ::std::size_t craby$reactnativefastupdate$bridging$cxxbridge1$190$ReactNativeFastupdateSignal$operator$sizeof() noexcept;
@@ -605,12 +605,14 @@ namespace bridging {
   return ::std::move(return$.value);
 }
 
-void downloadUpdate(::craby::reactnativefastupdate::bridging::ReactNativeFastupdate &it_, ::craby::reactnativefastupdate::bridging::UpdateInfo info) {
+::rust::String downloadUpdate(::craby::reactnativefastupdate::bridging::ReactNativeFastupdate &it_, ::craby::reactnativefastupdate::bridging::UpdateInfo info) {
   ::rust::ManuallyDrop<::craby::reactnativefastupdate::bridging::UpdateInfo> info$(::std::move(info));
-  ::rust::repr::PtrLen error$ = craby$reactnativefastupdate$bridging$cxxbridge1$190$react_native_fastupdate_download_update(it_, &info$.value);
+  ::rust::MaybeUninit<::rust::String> return$;
+  ::rust::repr::PtrLen error$ = craby$reactnativefastupdate$bridging$cxxbridge1$190$react_native_fastupdate_download_update(it_, &info$.value, &return$.value);
   if (error$.ptr) {
     throw ::rust::impl<::rust::Error>::error(error$);
   }
+  return ::std::move(return$.value);
 }
 
 void setup(::craby::reactnativefastupdate::bridging::ReactNativeFastupdate &it_, ::craby::reactnativefastupdate::bridging::UpdateSetting setting) {

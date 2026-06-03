@@ -6,7 +6,7 @@
  */
 
 import { useCallback, useState } from 'react';
-import { Button, StatusBar, StyleSheet, Text, useColorScheme, View } from 'react-native';
+import { Button, StyleSheet, Text,  View } from 'react-native';
 import {
   SafeAreaProvider,
   SafeAreaView,
@@ -14,29 +14,60 @@ import {
 import { ReactNativeFastupdate } from 'react-native-fastupdate';
 
 function App() {
-  const isDarkMode = useColorScheme() === 'dark';
-
   const [updateInfo, setUpdateInfo] = useState<string>()
+  const [lastUpdateInfo, setLastUpdateInfo] = useState<any>()
+  const [downloadInfo, setDownloadInfo] = useState<string>()
 
   const setup = useCallback(() => {
-    ReactNativeFastupdate.setup({ domain: 'https://example.com' });
+    ReactNativeFastupdate.setup({ domain: 'http://172.27.64.196:8787' });
   }, [])
 
   const checkUpdate = useCallback(async () => {
     const res = await ReactNativeFastupdate.checkUpdate()
+    setLastUpdateInfo(res)
     setUpdateInfo(JSON.stringify(res, null, 2))
   }, [])
 
+  const downloadUpdate = useCallback(async () => {
+    if (!lastUpdateInfo) {
+      setDownloadInfo('checkUpdate first')
+      return
+    }
+
+    const subscriptions = [
+      ReactNativeFastupdate.onDownloadStart(() => {
+        setDownloadInfo('download started')
+      }),
+      ReactNativeFastupdate.onDownloadProgress(event => {
+        setDownloadInfo(`progress: ${Math.round(event.progress * 100)}%`)
+      }),
+      ReactNativeFastupdate.onDownloadSucceed(() => {
+        setDownloadInfo('download succeeded')
+      }),
+      ReactNativeFastupdate.onDownloadFailed(error => {
+        setDownloadInfo(`download failed: ${error.reason}`)
+      }),
+    ]
+
+    try {
+      const path = await ReactNativeFastupdate.downloadUpdate(lastUpdateInfo)
+      setDownloadInfo(`saved to: ${path}`)
+    } finally {
+      subscriptions.forEach(unsubscribe => unsubscribe())
+    }
+  }, [lastUpdateInfo])
+
   return (
     <SafeAreaProvider>
-      <StatusBar barStyle={isDarkMode ? 'light-content' : 'dark-content'} />
-
       <SafeAreaView>
         <Button onPress={setup} title='setup'/>
         <View style={{ height: 30 }}/>
         <Button onPress={checkUpdate} title='checkUpdate'/>
         <View style={{ height: 30 }}/>
+        <Button onPress={downloadUpdate} title='downloadUpdate'/>
+        <View style={{ height: 30 }}/>
         <Text style={{ color: '#FFF' }}>{updateInfo}</Text>
+        <Text style={{ color: '#FFF' }}>{downloadInfo}</Text>
       </SafeAreaView>
     </SafeAreaProvider>
   );

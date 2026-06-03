@@ -42,7 +42,7 @@ pub mod bridging {
         fn react_native_fastupdate_check_update(it_: &mut ReactNativeFastupdate) -> Result<UpdateInfo>;
 
         #[cxx_name = "downloadUpdate"]
-        fn react_native_fastupdate_download_update(it_: &mut ReactNativeFastupdate, info: UpdateInfo) -> Result<()>;
+        fn react_native_fastupdate_download_update(it_: &mut ReactNativeFastupdate, info: UpdateInfo) -> Result<String>;
 
         #[cxx_name = "setup"]
         fn react_native_fastupdate_setup(it_: &mut ReactNativeFastupdate, setting: UpdateSetting) -> Result<()>;
@@ -80,7 +80,7 @@ fn react_native_fastupdate_check_update(it_: &mut ReactNativeFastupdate) -> Resu
     }).and_then(|r| r)
 }
 
-fn react_native_fastupdate_download_update(it_: &mut ReactNativeFastupdate, info: UpdateInfo) -> Result<(), anyhow::Error> {
+fn react_native_fastupdate_download_update(it_: &mut ReactNativeFastupdate, info: UpdateInfo) -> Result<String, anyhow::Error> {
     craby::catch_panic!({
         let ret = it_.download_update(info);
         ret

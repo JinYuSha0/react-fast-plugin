@@ -480,7 +480,7 @@ private:
 
 ::craby::reactnativefastupdate::bridging::UpdateInfo checkUpdate(::craby::reactnativefastupdate::bridging::ReactNativeFastupdate &it_);
 
-void downloadUpdate(::craby::reactnativefastupdate::bridging::ReactNativeFastupdate &it_, ::craby::reactnativefastupdate::bridging::UpdateInfo info);
+::rust::String downloadUpdate(::craby::reactnativefastupdate::bridging::ReactNativeFastupdate &it_, ::craby::reactnativefastupdate::bridging::UpdateInfo info);
 
 void setup(::craby::reactnativefastupdate::bridging::ReactNativeFastupdate &it_, ::craby::reactnativefastupdate::bridging::UpdateSetting setting);
 

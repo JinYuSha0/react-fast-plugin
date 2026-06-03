@@ -23,7 +23,7 @@ export interface ModuleError {
 interface Spec extends NativeModule {
   setup(setting: UpdateSetting): void;
   checkUpdate(): Promise<UpdateInfo>;
-  downloadUpdate(info: UpdateInfo): Promise<void>;
+  downloadUpdate(info: UpdateInfo): Promise<string>;
 
   onDownloadStart: Signal;
   onDownloadSucceed: Signal;
