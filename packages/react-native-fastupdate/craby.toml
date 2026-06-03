@@ -1,0 +1,8 @@
+[project]
+name = "react_native_fastupdate"
+source_dir = "src"
+
+[android]
+package_name = "rs.craby.reactnativefastupdate"
+
+[ios]

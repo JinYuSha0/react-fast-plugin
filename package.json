@@ -1,0 +1,18 @@
+{
+  "name": "react-native-fastupdate-monorepo",
+  "version": "0.0.0",
+  "private": true,
+  "packageManager": "pnpm@10.19.0",
+  "workspaces": [
+    "example",
+    "packages/*"
+  ],
+  "scripts": {
+    "backend": "pnpm --filter @react-native-fastupdate/backend start",
+    "backend:dev": "pnpm --filter @react-native-fastupdate/backend dev",
+    "build": "pnpm --filter react-native-fastupdate build",
+    "clean": "pnpm --filter react-native-fastupdate clean",
+    "typecheck": "pnpm --filter react-native-fastupdate typecheck",
+    "lint": "pnpm --filter react-native-fastupdate lint"
+  }
+}
