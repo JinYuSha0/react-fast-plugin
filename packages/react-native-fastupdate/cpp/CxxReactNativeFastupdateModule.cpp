@@ -32,6 +32,8 @@ CxxReactNativeFastupdateModule::CxxReactNativeFastupdateModule(
   threadPool_ = std::make_shared<craby::reactnativefastupdate::utils::ThreadPool>(10);
   methodMap_["checkUpdate"] = MethodMetadata{0, &CxxReactNativeFastupdateModule::checkUpdate};
   methodMap_["downloadUpdate"] = MethodMetadata{1, &CxxReactNativeFastupdateModule::downloadUpdate};
+  methodMap_["getAllVersions"] = MethodMetadata{0, &CxxReactNativeFastupdateModule::getAllVersions};
+  methodMap_["getLatestVersion"] = MethodMetadata{0, &CxxReactNativeFastupdateModule::getLatestVersion};
   methodMap_["setup"] = MethodMetadata{1, &CxxReactNativeFastupdateModule::setup};
   methodMap_["onDownloadFailed"] = MethodMetadata{1, &CxxReactNativeFastupdateModule::onDownloadFailed};
   methodMap_["onDownloadProgress"] = MethodMetadata{1, &CxxReactNativeFastupdateModule::onDownloadProgress};
@@ -181,6 +183,74 @@ jsi::Value CxxReactNativeFastupdateModule::downloadUpdate(jsi::Runtime &rt,
     thisModule.threadPool_->enqueue([it_, promise, arg0]() mutable {
       try {
         auto ret = craby::reactnativefastupdate::bridging::downloadUpdate(*it_, arg0);
+        promise.resolve(ret);
+      } catch (const jsi::JSError &err) {
+        promise.reject(err.getMessage());
+      } catch (const std::exception &err) {
+        promise.reject(craby::reactnativefastupdate::utils::errorMessage(err));
+      }
+    });
+
+    return react::bridging::toJs(rt, promise);
+  } catch (const jsi::JSError &err) {
+    throw err;
+  } catch (const std::exception &err) {
+    throw jsi::JSError(rt, craby::reactnativefastupdate::utils::errorMessage(err));
+  }
+}
+
+jsi::Value CxxReactNativeFastupdateModule::getAllVersions(jsi::Runtime &rt,
+                                react::TurboModule &turboModule,
+                                const jsi::Value args[],
+                                size_t count) {
+  auto &thisModule = static_cast<CxxReactNativeFastupdateModule &>(turboModule);
+  auto callInvoker = thisModule.callInvoker_;
+  auto it_ = thisModule.module_;
+
+  try {
+    if (0 != count) {
+      throw jsi::JSError(rt, "Expected 0 argument");
+    }
+
+    react::AsyncPromise<rust::Vec<craby::reactnativefastupdate::bridging::DownloadedVersion>> promise(rt, callInvoker);
+
+    thisModule.threadPool_->enqueue([it_, promise]() mutable {
+      try {
+        auto ret = craby::reactnativefastupdate::bridging::getAllVersions(*it_);
+        promise.resolve(ret);
+      } catch (const jsi::JSError &err) {
+        promise.reject(err.getMessage());
+      } catch (const std::exception &err) {
+        promise.reject(craby::reactnativefastupdate::utils::errorMessage(err));
+      }
+    });
+
+    return react::bridging::toJs(rt, promise);
+  } catch (const jsi::JSError &err) {
+    throw err;
+  } catch (const std::exception &err) {
+    throw jsi::JSError(rt, craby::reactnativefastupdate::utils::errorMessage(err));
+  }
+}
+
+jsi::Value CxxReactNativeFastupdateModule::getLatestVersion(jsi::Runtime &rt,
+                                react::TurboModule &turboModule,
+                                const jsi::Value args[],
+                                size_t count) {
+  auto &thisModule = static_cast<CxxReactNativeFastupdateModule &>(turboModule);
+  auto callInvoker = thisModule.callInvoker_;
+  auto it_ = thisModule.module_;
+
+  try {
+    if (0 != count) {
+      throw jsi::JSError(rt, "Expected 0 argument");
+    }
+
+    react::AsyncPromise<craby::reactnativefastupdate::bridging::DownloadedVersion> promise(rt, callInvoker);
+
+    thisModule.threadPool_->enqueue([it_, promise]() mutable {
+      try {
+        auto ret = craby::reactnativefastupdate::bridging::getLatestVersion(*it_);
         promise.resolve(ret);
       } catch (const jsi::JSError &err) {
         promise.reject(err.getMessage());

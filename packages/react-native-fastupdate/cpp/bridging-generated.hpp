@@ -118,6 +118,51 @@ struct Bridging<rust::Vec<T>> {
 };
 
 template <>
+struct Bridging<craby::reactnativefastupdate::bridging::DownloadedVersion> {
+  static craby::reactnativefastupdate::bridging::DownloadedVersion fromJs(jsi::Runtime &rt, const jsi::Value& value, std::shared_ptr<CallInvoker> callInvoker) {
+    auto obj = value.asObject(rt);
+    auto obj$downloadUrl = obj.getProperty(rt, "downloadUrl");
+    auto obj$downloadSize = obj.getProperty(rt, "downloadSize");
+    auto obj$version = obj.getProperty(rt, "version");
+    auto obj$force = obj.getProperty(rt, "force");
+    auto obj$downloadPath = obj.getProperty(rt, "downloadPath");
+
+    auto _obj$downloadUrl = react::bridging::fromJs<rust::String>(rt, obj$downloadUrl, callInvoker);
+    auto _obj$downloadSize = react::bridging::fromJs<double>(rt, obj$downloadSize, callInvoker);
+    auto _obj$version = react::bridging::fromJs<rust::String>(rt, obj$version, callInvoker);
+    auto _obj$force = react::bridging::fromJs<bool>(rt, obj$force, callInvoker);
+    auto _obj$downloadPath = react::bridging::fromJs<rust::String>(rt, obj$downloadPath, callInvoker);
+
+    craby::reactnativefastupdate::bridging::DownloadedVersion ret = {
+      _obj$downloadUrl,
+      _obj$downloadSize,
+      _obj$version,
+      _obj$force,
+      _obj$downloadPath
+    };
+
+    return ret;
+  }
+
+  static jsi::Value toJs(jsi::Runtime &rt, craby::reactnativefastupdate::bridging::DownloadedVersion value) {
+    jsi::Object obj = jsi::Object(rt);
+    auto _obj$downloadUrl = react::bridging::toJs(rt, value.download_url);
+    auto _obj$downloadSize = react::bridging::toJs(rt, value.download_size);
+    auto _obj$version = react::bridging::toJs(rt, value.version);
+    auto _obj$force = react::bridging::toJs(rt, value.force);
+    auto _obj$downloadPath = react::bridging::toJs(rt, value.download_path);
+
+    obj.setProperty(rt, "downloadUrl", _obj$downloadUrl);
+    obj.setProperty(rt, "downloadSize", _obj$downloadSize);
+    obj.setProperty(rt, "version", _obj$version);
+    obj.setProperty(rt, "force", _obj$force);
+    obj.setProperty(rt, "downloadPath", _obj$downloadPath);
+
+    return jsi::Value(rt, obj);
+  }
+};
+
+template <>
 struct Bridging<craby::reactnativefastupdate::bridging::ModuleError> {
   static craby::reactnativefastupdate::bridging::ModuleError fromJs(jsi::Runtime &rt, const jsi::Value& value, std::shared_ptr<CallInvoker> callInvoker) {
     auto obj = value.asObject(rt);

@@ -2,6 +2,7 @@
 #include <CxxReactNativeFastupdateModule.hpp>
 #include <ReactCommon/CxxTurboModuleUtils.h>
 #include <jni.h>
+#include <string>
 
 jint JNI_OnLoad(JavaVM *vm, void *reserved) {
   facebook::react::registerCxxModuleToGlobalModuleMap(
@@ -19,4 +20,125 @@ Java_rs_craby_reactnativefastupdate_ReactNativeFastupdatePackage_nativeSetDataPa
   auto dataPath = std::string(cDataPath);
   env->ReleaseStringUTFChars(jDataPath, cDataPath);
   craby::reactnativefastupdate::modules::CxxReactNativeFastupdateModule::dataPath = dataPath;
+}
+
+namespace {
+
+using craby::reactnativefastupdate::bridging::DownloadedVersion;
+using craby::reactnativefastupdate::bridging::ReactNativeFastupdate;
+
+void throwJavaException(JNIEnv *env, const char *className, const std::string &message) {
+  auto exceptionClass = env->FindClass(className);
+  if (exceptionClass != nullptr) {
+    env->ThrowNew(exceptionClass, message.c_str());
+  }
+}
+
+bool getDataPath(JNIEnv *env, std::string &dataPath) {
+  dataPath = craby::reactnativefastupdate::modules::CxxReactNativeFastupdateModule::dataPath;
+  if (dataPath.empty()) {
+    throwJavaException(
+      env,
+      "java/lang/IllegalStateException",
+      "ReactNativeFastupdatePackage.initialize(context) must be called before native fastupdate queries");
+    return false;
+  }
+
+  return true;
+}
+
+rust::Box<ReactNativeFastupdate> createFastupdate(const std::string &dataPath) {
+  return craby::reactnativefastupdate::bridging::createReactNativeFastupdate(
+    0,
+    rust::Str(dataPath.data(), dataPath.size()));
+}
+
+jstring rustStringToJString(JNIEnv *env, const rust::String &value) {
+  auto stringValue = static_cast<std::string>(value);
+  return env->NewStringUTF(stringValue.c_str());
+}
+
+jobject toJavaDownloadedVersion(JNIEnv *env, jclass versionClass, jmethodID constructor, const DownloadedVersion &version) {
+  auto downloadUrl = rustStringToJString(env, version.download_url);
+  auto versionName = rustStringToJString(env, version.version);
+  auto downloadPath = rustStringToJString(env, version.download_path);
+
+  auto javaVersion = env->NewObject(
+    versionClass,
+    constructor,
+    downloadUrl,
+    version.download_size,
+    versionName,
+    static_cast<jboolean>(version.force),
+    downloadPath);
+
+  env->DeleteLocalRef(downloadUrl);
+  env->DeleteLocalRef(versionName);
+  env->DeleteLocalRef(downloadPath);
+
+  return javaVersion;
+}
+
+jclass getDownloadedVersionClass(JNIEnv *env) {
+  return env->FindClass("rs/craby/reactnativefastupdate/DownloadedVersion");
+}
+
+jmethodID getDownloadedVersionConstructor(JNIEnv *env, jclass versionClass) {
+  return env->GetMethodID(
+    versionClass,
+    "<init>",
+    "(Ljava/lang/String;DLjava/lang/String;ZLjava/lang/String;)V");
+}
+
+} // namespace
+
+extern "C"
+JNIEXPORT jobject JNICALL
+Java_rs_craby_reactnativefastupdate_ReactNativeFastupdatePackage_nativeGetLatestVersion(JNIEnv *env, jclass clazz) {
+  try {
+    std::string dataPath;
+    if (!getDataPath(env, dataPath)) {
+      return nullptr;
+    }
+
+    auto module = createFastupdate(dataPath);
+    auto version = craby::reactnativefastupdate::bridging::getLatestVersion(*module);
+    auto versionClass = getDownloadedVersionClass(env);
+    auto constructor = getDownloadedVersionConstructor(env, versionClass);
+    return toJavaDownloadedVersion(env, versionClass, constructor, version);
+  } catch (const std::exception &error) {
+    throwJavaException(env, "java/lang/RuntimeException", error.what());
+    return nullptr;
+  }
+}
+
+extern "C"
+JNIEXPORT jobjectArray JNICALL
+Java_rs_craby_reactnativefastupdate_ReactNativeFastupdatePackage_nativeGetAllVersions(JNIEnv *env, jclass clazz) {
+  try {
+    std::string dataPath;
+    if (!getDataPath(env, dataPath)) {
+      return nullptr;
+    }
+
+    auto module = createFastupdate(dataPath);
+    auto versions = craby::reactnativefastupdate::bridging::getAllVersions(*module);
+    auto versionClass = getDownloadedVersionClass(env);
+    auto constructor = getDownloadedVersionConstructor(env, versionClass);
+    auto javaVersions = env->NewObjectArray(
+      static_cast<jsize>(versions.size()),
+      versionClass,
+      nullptr);
+
+    for (std::size_t index = 0; index < versions.size(); index += 1) {
+      auto javaVersion = toJavaDownloadedVersion(env, versionClass, constructor, versions[index]);
+      env->SetObjectArrayElement(javaVersions, static_cast<jsize>(index), javaVersion);
+      env->DeleteLocalRef(javaVersion);
+    }
+
+    return javaVersions;
+  } catch (const std::exception &error) {
+    throwJavaException(env, "java/lang/RuntimeException", error.what());
+    return nullptr;
+  }
 }

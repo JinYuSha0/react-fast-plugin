@@ -17,6 +17,7 @@ function App() {
   const [updateInfo, setUpdateInfo] = useState<string>()
   const [lastUpdateInfo, setLastUpdateInfo] = useState<any>()
   const [downloadInfo, setDownloadInfo] = useState<string>()
+  const [versionInfo, setVersionInfo] = useState<string>()
 
   const setup = useCallback(() => {
     ReactNativeFastupdate.setup({ domain: 'http://172.27.64.196:8787' });
@@ -52,6 +53,8 @@ function App() {
     try {
       const path = await ReactNativeFastupdate.downloadUpdate(lastUpdateInfo)
       setDownloadInfo(`saved to: ${path}`)
+      const versions = await ReactNativeFastupdate.getAllVersions()
+      setVersionInfo(`version: ${JSON.stringify(versions, null, 2)}`)
     } finally {
       subscriptions.forEach(unsubscribe => unsubscribe())
     }
@@ -68,6 +71,7 @@ function App() {
         <View style={{ height: 30 }}/>
         <Text style={{ color: '#FFF' }}>{updateInfo}</Text>
         <Text style={{ color: '#FFF' }}>{downloadInfo}</Text>
+        <Text style={{ color: '#FFF' }}>{versionInfo}</Text>
       </SafeAreaView>
     </SafeAreaProvider>
   );

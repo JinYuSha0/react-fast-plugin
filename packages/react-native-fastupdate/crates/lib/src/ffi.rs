@@ -32,6 +32,15 @@ pub mod bridging {
         domain: String,
     }
 
+    #[derive(Clone)]
+    struct DownloadedVersion {
+        download_url: String,
+        download_size: f64,
+        version: String,
+        force: bool,
+        download_path: String,
+    }
+
     extern "Rust" {
         type ReactNativeFastupdate;
 
@@ -43,6 +52,12 @@ pub mod bridging {
 
         #[cxx_name = "downloadUpdate"]
         fn react_native_fastupdate_download_update(it_: &mut ReactNativeFastupdate, info: UpdateInfo) -> Result<String>;
+
+        #[cxx_name = "getAllVersions"]
+        fn react_native_fastupdate_get_all_versions(it_: &mut ReactNativeFastupdate) -> Result<Vec<DownloadedVersion>>;
+
+        #[cxx_name = "getLatestVersion"]
+        fn react_native_fastupdate_get_latest_version(it_: &mut ReactNativeFastupdate) -> Result<DownloadedVersion>;
 
         #[cxx_name = "setup"]
         fn react_native_fastupdate_setup(it_: &mut ReactNativeFastupdate, setting: UpdateSetting) -> Result<()>;
@@ -83,6 +98,20 @@ fn react_native_fastupdate_check_update(it_: &mut ReactNativeFastupdate) -> Resu
 fn react_native_fastupdate_download_update(it_: &mut ReactNativeFastupdate, info: UpdateInfo) -> Result<String, anyhow::Error> {
     craby::catch_panic!({
         let ret = it_.download_update(info);
+        ret
+    }).and_then(|r| r)
+}
+
+fn react_native_fastupdate_get_all_versions(it_: &mut ReactNativeFastupdate) -> Result<Vec<DownloadedVersion>, anyhow::Error> {
+    craby::catch_panic!({
+        let ret = it_.get_all_versions();
+        ret
+    }).and_then(|r| r)
+}
+
+fn react_native_fastupdate_get_latest_version(it_: &mut ReactNativeFastupdate) -> Result<DownloadedVersion, anyhow::Error> {
+    craby::catch_panic!({
+        let ret = it_.get_latest_version();
         ret
     }).and_then(|r| r)
 }

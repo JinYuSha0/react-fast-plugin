@@ -12,6 +12,14 @@ interface UpdateInfo {
   force: boolean;
 }
 
+interface DownloadedVersion {
+  downloadUrl: string;
+  downloadSize: number;
+  version: string;
+  force: boolean;
+  downloadPath: string;
+}
+
 export interface ProgressEvent {
   progress: number;
 }
@@ -24,6 +32,8 @@ interface Spec extends NativeModule {
   setup(setting: UpdateSetting): void;
   checkUpdate(): Promise<UpdateInfo>;
   downloadUpdate(info: UpdateInfo): Promise<string>;
+  getLatestVersion(): Promise<DownloadedVersion>;
+  getAllVersions(): Promise<DownloadedVersion[]>;
 
   onDownloadStart: Signal;
   onDownloadSucceed: Signal;
